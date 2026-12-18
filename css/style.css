@@ -926,6 +926,11 @@ section:nth-of-type(odd) {
   font-family: var(--font-body);
 }
 
+.about-text-card a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .research-interests {
   display: flex;
   flex-wrap: wrap;

@@ -68,8 +68,10 @@ test('News expands in batches of three and folds back to the latest three', asyn
   const titles = await page.locator('#news .news-item h5').allTextContents();
   const more = page.getByRole('button', { name: 'Show more', exact: true });
   const less = page.getByRole('button', { name: 'Show less', exact: true });
+  assert.equal(titles[0], 'Train for Many, Update with One accepted to ICLR 2027');
+  assert.equal(await visibleNews.first().locator('time').getAttribute('datetime'), '2026-12-18');
   assert.deepEqual(await visibleNews.locator('h5').allTextContents(), titles.slice(0, 3));
-  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 7');
+  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 8');
   assert.equal(await page.locator('.news-year-group[data-year="2025"]').isVisible(), false);
   assert.equal(await page.locator('#news [data-filter-type="year"][data-filter-value="all"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await less.isVisible(), false);
@@ -77,11 +79,12 @@ test('News expands in batches of three and folds back to the latest three', asyn
   await more.focus();
   await page.keyboard.press('Enter');
   assert.deepEqual(await visibleNews.locator('h5').allTextContents(), titles.slice(0, 6));
-  assert.equal(await page.locator('#news-count').innerText(), 'Showing 6 of 7');
-  assert.equal(await page.locator('.news-year-group[data-year="2025"]').isVisible(), true);
+  assert.equal(await page.locator('#news-count').innerText(), 'Showing 6 of 8');
+  assert.equal(await page.locator('.news-year-group[data-year="2025"]').isVisible(), false);
   await page.keyboard.press('Space');
-  assert.equal(await visibleNews.count(), 7);
-  assert.equal(await page.locator('#news-count').innerText(), 'Showing 7 of 7');
+  assert.equal(await visibleNews.count(), 8);
+  assert.equal(await page.locator('#news-count').innerText(), 'Showing 8 of 8');
+  assert.equal(await page.locator('.news-year-group[data-year="2025"]').isVisible(), true);
   assert.equal(await more.isVisible(), false);
   assert.equal(await less.evaluate(node => node === document.activeElement), true);
 
@@ -102,10 +105,10 @@ test('News filters reset the batch and handle short or empty results on mobile',
   await more.click();
   await filter('category', 'publications').click();
   assert.equal(await page.locator('#news .news-item:visible').count(), 3);
-  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 4');
+  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 5');
   assert.equal(await less.isVisible(), false);
   await more.click();
-  assert.equal(await page.locator('#news .news-item:visible').count(), 4);
+  assert.equal(await page.locator('#news .news-item:visible').count(), 5);
   await filter('year', '2025').click();
   assert.equal(await page.locator('#news-count').innerText(), 'Showing 1 of 1');
   assert.equal(await more.isVisible(), false);
@@ -119,7 +122,7 @@ test('News filters reset the batch and handle short or empty results on mobile',
   assert.equal(await page.locator('.news-pagination').isVisible(), false);
   await filter('year', 'all').click();
   await filter('category', 'all').click();
-  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 7');
+  assert.equal(await page.locator('#news-count').innerText(), 'Showing 3 of 8');
   assert.equal(await page.locator('.news-empty').isVisible(), false);
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => document.documentElement.setAttribute('data-theme', theme), theme);
@@ -169,7 +172,7 @@ test('Keyboard and previous/next navigation wrap across three axes', async () =>
 for (const [axis, href, acronym, venue] of [
   ['learning', 'https://arxiv.org/abs/2507.20718', 'Uncertainty-driven Embedding Convolution', 'ICLR 2026'],
   ['learning', 'https://arxiv.org/abs/2406.15664', 'FP-BMA', 'UAI 2025'],
-  ['reasoning', 'https://arxiv.org/abs/2610.17735', 'FBI', 'arXiv 2026 · Under review'],
+  ['reasoning', 'https://arxiv.org/abs/2610.17735', 'FBI', 'ICLR 2027'],
   ['behavior', 'https://arxiv.org/abs/2605.21849', 'GAE', 'NeurIPS 2026'],
   ['behavior', 'https://arxiv.org/abs/2511.00040', 'SSPO', 'ICLR 2026 · Oral']
 ]) {
@@ -219,6 +222,7 @@ for (const [id, title] of [
 
 test('FBI shows its overview figure and paper resources in selected papers and the archive', async () => {
   const selected = page.locator('#selected-publications article').filter({ hasText: 'Train for Many, Update with One' });
+  const archived = page.locator('#peerReviewed #publication-fbi');
   assert.equal(await selected.count(), 1, 'FBI is included in the default selected view');
   await selected.scrollIntoViewIfNeeded();
   const figure = selected.locator('.publication-figure img');
@@ -226,14 +230,20 @@ test('FBI shows its overview figure and paper resources in selected papers and t
   assert.equal(await figure.evaluate(image => image.naturalWidth > 0), true, 'Figure 1 loads');
   const original = selected.locator('.publication-figure');
   assert.equal(await original.getAttribute('href'), await figure.getAttribute('src'), 'The figure opens at full size');
-  for (const paper of [selected, page.locator('#publication-fbi')]) {
+  for (const paper of [selected, archived]) {
+    assert.equal(await paper.locator('.publication-venue').innerText(), 'ICLR 2027');
     assert.equal(await paper.locator('.publication-links a[href="https://arxiv.org/abs/2610.17735"]').count(), 1);
     assert.equal(await paper.locator('.publication-links a[href="https://github.com/team-approx-bayes/Fenchel-Bregman"]').count(), 1);
   }
   await page.goto(baseURL + '#publication-fbi', { waitUntil: 'networkidle' });
-  await assertExpanded('underReview', true);
-  assert.equal(await page.locator('#publication-fbi').isVisible(), true, 'Existing direct links reveal the archive entry');
+  await assertExpanded('peerReviewed', true);
+  assert.equal(await archived.isVisible(), true, 'Existing direct links reveal the archive entry');
   await page.waitForFunction(() => document.activeElement.id === 'publication-fbi');
+  const yearFilter = page.locator('#peerReviewed-year-toggle');
+  await yearFilter.getByRole('button', { name: '2026', exact: true }).click();
+  assert.equal(await archived.isVisible(), false);
+  await yearFilter.getByRole('button', { name: '2027', exact: true }).click();
+  assert.equal(await archived.isVisible(), true);
 });
 
 for (const id of sections) {
@@ -339,8 +349,8 @@ test('Workshop keeps only the two requested papers without removing peer-reviewe
     assert.equal(await paper.count(), 1, 'The peer-reviewed version is preserved: ' + title);
     assert.equal(await paper.isVisible(), true);
   }
-  assert.equal(await page.locator('#peerReviewed .peer-reviewed-item').count(), 16);
-  assert.equal(await page.locator('#underReview .card-body > ol > li').count(), 4);
+  assert.equal(await page.locator('#peerReviewed .peer-reviewed-item').count(), 17);
+  assert.equal(await page.locator('#underReview .card-body > ol > li').count(), 3);
 });
 
 test('Heading controls and representative links fit mobile and desktop layouts', async () => {

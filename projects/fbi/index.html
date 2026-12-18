@@ -40,7 +40,7 @@
 
   <main>
     <section class="hero reveal" aria-labelledby="paper-title">
-      <span class="venue-badge">arXiv 2026</span>
+      <span class="venue-badge">ICLR 2027</span>
       <h1 id="paper-title">Train for Many, Update with One</h1>
       <p class="paper-subtitle">Improving Multi-Sample Reasoning via<br>Fenchel–Bregman Posterior Learning</p>
       <p class="hero-summary">Train for <strong>at least one correct candidate.</strong><br>Use <strong>one posterior draw</strong> per update.</p>
@@ -76,7 +76,6 @@
         </a>
         <figcaption><strong>Figure 1.</strong> A posterior generates a pool of solvers; Fenchel–Bregman updates train it using one parameter draw per update.<span class="figure-hint">Click the figure to open the original at full size ↗</span></figcaption>
       </figure>
-      <p class="source-note">Based on <a href="https://arxiv.org/html/2610.17735v1#S1" target="_blank" rel="noopener noreferrer">the paper’s introduction and Figure 1</a>.</p>
     </section>
 
     <section id="method" class="page-section container reveal" aria-labelledby="method-heading">
@@ -134,29 +133,28 @@
           <div class="math-display">r^K = \max_{0\leq\lambda\leq K}\!\left\{\lambda r-\psi_K(\lambda)\right\}</div>
         </div>
         <p><strong class="key-point">One draw means one parameter vector.</strong> In the language-model experiments, that vector is shared across eight responses per prompt during a training update.</p>
-        <p>In practice, f is a bounded failure score.
-          When it differs from binary failure, training uses a <strong>score-based surrogate</strong> of the exact all-fail objective.</p>
-        <p class="source-note">See <a href="https://arxiv.org/html/2610.17735v1#S3" target="_blank" rel="noopener noreferrer">Section 3 and Algorithm 1</a> for the full derivation.</p>
+        <p>In practice, FBI uses a bounded failure score as a <strong>surrogate for binary failure</strong>.
+          On Maze-Hard, the mean absolute gap between the surrogate and binary finite-K values is 3.06 percentage points under the training protocol and 0.92 points when both scores use the same final output.
+          EMA-weighted data gradients have 98.13% cosine similarity to gradients using independently estimated reference weights on Maze-Hard and 96.52% for the language model.</p>
+        <p class="source-note">See Section 3 and Table 14 of the paper.</p>
       </details>
     </section>
 
     <section id="results" class="page-section container reveal" aria-labelledby="results-heading">
       <p class="section-kicker">Results</p>
       <h2 id="results-heading">Does the learned posterior improve candidate coverage?</h2>
-      <p class="section-lead">We test FBI on <strong>recursive solvers</strong> and an <strong>autoregressive language model.</strong>
-        The curves show how often at least one answer is correct as the number of candidates increases.</p>
-      <p class="source-note">Pass@K measures candidate coverage, rather than the accuracy of a selector’s final answer.
-        These curves compare equal numbers of candidate attempts.</p>
+      <p class="section-lead">We evaluate <strong>recursive solvers</strong> and an <strong>autoregressive language model</strong> at fixed candidate budgets.
+        Pass@K measures how often at least one of K candidates is correct.</p>
       <div class="coverage-grid">
         <figure class="paper-figure">
           <a href="img/maze-hard-coverage.svg" target="_blank" rel="noopener noreferrer" aria-label="Open Figure 2(a), Maze-Hard candidate coverage, in full size">
-            <img src="img/maze-hard-coverage.svg" width="190" height="176" loading="lazy" decoding="async" alt="Maze-Hard Pass@K curves compare FBI, Direct-10, PTRM and W-PTRM. FBI reaches 91.3% at ten candidates and gives higher coverage across the plotted budgets.">
+            <img src="img/maze-hard-coverage.svg" width="190" height="176" loading="lazy" decoding="async" alt="Maze-Hard Pass@10 is 91.3% for FBI, 91.0% for Direct-10, 89.8% for W-PTRM and 88.4% for PTRM. FBI leads at each plotted candidate budget.">
           </a>
           <figcaption><strong>Recursive reasoning.</strong> Figure 2(a): TRM, depth 16, on 1,000 Maze-Hard test problems.</figcaption>
         </figure>
         <figure class="paper-figure">
           <a href="img/math-coverage.svg" target="_blank" rel="noopener noreferrer" aria-label="Open Figure 2(b), mathematical reasoning candidate coverage, in full size">
-            <img src="img/math-coverage.svg" width="190" height="176" loading="lazy" decoding="async" alt="Mean mathematical reasoning Pass@K curves for Qwen3-4B-Base. FBI trails DMPO at one candidate, then achieves the highest plotted coverage at eight and sixteen candidates.">
+            <img src="img/math-coverage.svg" width="190" height="176" loading="lazy" decoding="async" alt="Mean mathematical reasoning Pass@K for FBI, GRPO, Pass@K Training and DMPO. FBI reaches 60.20% at eight candidates and 66.11% at sixteen, leading the plotted methods at both budgets.">
           </a>
           <figcaption><strong>Mathematical reasoning.</strong> Figure 2(b): Qwen3-4B-Base, averaged across five benchmarks.</figcaption>
         </figure>
@@ -179,35 +177,54 @@
       </div>
       <p class="source-note">Only methods with reported values in these coverage columns are shown.
         FBI’s Sudoku-Extreme and Maze-Hard Pass@10 values are means over three training runs.
-        See <a href="https://arxiv.org/html/2610.17735v1#S4.T1" target="_blank" rel="noopener noreferrer">Table 1</a> for all metrics and protocols.</p>
+        See Table 1 for the full results.</p>
+
+      <h3 class="result-heading" id="failure-recovery">Recovery after a failed first attempt</h3>
+      <p>On one fixed Maze-Hard seed, FBI’s candidates 2–10 found an exact solution for <strong>40 of the 123 problems (32.5%)</strong> missed by its first candidate.
+        Direct-10 recovered 27.2% of its own first-candidate failures.</p>
+      <figure class="paper-figure overview-figure">
+        <a href="img/maze-hard-recovery.png" target="_blank" rel="noopener noreferrer" aria-label="Open Figure 5, Maze-Hard failure recovery, in full size">
+          <img src="img/maze-hard-recovery.png" width="1786" height="519" loading="lazy" decoding="async" alt="After each method’s first candidate fails, candidates two through ten recover an exact Maze-Hard solution in 32.5% of cases for FBI, 27.2% for Direct-10, 22.1% for W-PTRM and 11.5% for PTRM.">
+        </a>
+        <figcaption>Figure 5. Outcomes among each method’s first-candidate failures.</figcaption>
+      </figure>
 
       <h3 class="result-heading">Mathematical reasoning benchmarks</h3>
       <p>All methods use Qwen3-4B-Base.
-        FBI trains on MATH7.5K with K<sub>train</sub> = 8; the average below weights each evaluation benchmark equally.</p>
+        FBI trains on MATH7.5K with K<sub>train</sub> = 8 and draws a fresh parameter vector for each candidate at evaluation.</p>
       <div class="table-scroll" role="region" aria-label="Mathematical reasoning results" tabindex="0">
         <table id="math-results">
-          <caption>Table 2: Pass@8 (%) across five mathematical reasoning benchmarks.</caption>
+          <caption>Pass@8 (%) across five mathematical reasoning benchmarks, with an unweighted average.</caption>
           <thead><tr><th scope="col">Method</th><th scope="col">MATH500</th><th scope="col">OlymMATH</th><th scope="col">AMC23</th><th scope="col">AIME24</th><th scope="col">AIME25</th><th scope="col">Average</th></tr></thead>
           <tbody>
             <tr><th scope="row">Base</th><td>87.80</td><td>53.57</td><td>75.18</td><td>34.15</td><td>21.56</td><td>54.45</td></tr>
-            <tr><th scope="row">GRPO</th><td>90.17</td><td>61.96</td><td>79.07</td><td>27.96</td><td>24.95</td><td>56.82</td></tr>
-            <tr><th scope="row">Pass@K Training</th><td>92.48</td><td>62.24</td><td>82.64</td><td>34.64</td><td>25.76</td><td>59.55</td></tr>
-            <tr><th scope="row">DMPO</th><td>91.37</td><td>61.45</td><td>84.68</td><td>34.65</td><td>25.84</td><td>59.60</td></tr>
-            <tr><th scope="row">MaxRL</th><td>91.23</td><td>62.26</td><td>83.07</td><td>28.08</td><td>30.21</td><td>58.97</td></tr>
-            <tr><th scope="row">MMPO</th><td>89.91</td><td>58.99</td><td>81.87</td><td>26.89</td><td>25.17</td><td>56.56</td></tr>
-            <tr class="fbi-row"><th scope="row">FBI (ours)</th><td>91.64</td><td>60.68</td><td>85.20</td><td>31.00</td><td>33.70</td><td>60.44</td></tr>
+            <tr><th scope="row">GRPO</th><td>89.44</td><td>60.72</td><td>79.38</td><td>28.37</td><td>26.12</td><td>56.81</td></tr>
+            <tr><th scope="row">Pass@K Training</th><td>91.30</td><td>61.91</td><td>83.49</td><td>32.34</td><td>26.25</td><td>59.06</td></tr>
+            <tr><th scope="row">DMPO</th><td>90.40</td><td>61.45</td><td>81.43</td><td>31.54</td><td>27.61</td><td>58.48</td></tr>
+            <tr><th scope="row">MaxRL</th><td>91.08</td><td>62.88</td><td>83.79</td><td>30.25</td><td>26.24</td><td>58.85</td></tr>
+            <tr><th scope="row">MMPO</th><td>90.78</td><td>60.80</td><td>78.98</td><td>28.57</td><td>25.32</td><td>56.89</td></tr>
+            <tr class="fbi-row"><th scope="row">FBI (ours)</th><td>91.48</td><td>60.45</td><td>84.46</td><td>31.19</td><td>33.46</td><td>60.20</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="result-summary">FBI has the <strong class="result-highlight">highest average Pass@8 (60.44%)</strong> among the evaluated methods.
-        See <a href="https://arxiv.org/html/2610.17735v1#S4.T2" target="_blank" rel="noopener noreferrer">Table 2</a> for the full comparison.</p>
+      <p class="result-summary">FBI leads on <strong class="result-highlight">mean Pass@8 at 60.20%</strong>, 1.14 percentage points above Pass@K Training.
+        Its mean Pass@16 reaches 66.11%.
+        See Tables 2 and 8.</p>
+      <details class="technical-details">
+        <summary>Training target and weighting ablations</summary>
+        <p>On Maze-Hard, increasing the training target from one candidate to ten raises Pass@10 from 90.6% to 91.3%, while Pass@1 changes from 87.8% to 87.7%.
+          With the target fixed at ten, the strongest alternative weighting controls reach 90.9% Pass@10.</p>
+        <p>On the math benchmarks, constant-weight IVON reaches 59.08% mean Pass@8 and EMA hard mining reaches 59.39%.
+          FBI’s problem-specific weighting reaches 60.20%.
+          See Tables 15–17.</p>
+      </details>
     </section>
 
     <section id="efficiency" class="page-section container reveal" aria-labelledby="efficiency-heading">
       <p class="section-kicker">Training efficiency</p>
       <h2 id="efficiency-heading">Similar Pass@10. Lower cost per update.</h2>
       <p class="section-lead">FBI targets the same ten-candidate objective as Direct-10 with <strong class="key-point">one parameter draw per update.</strong>
-        On matched Maze-Hard runs, it achieves comparable candidate coverage using <strong class="result-highlight">12.3% of Direct-10’s training time per update.</strong></p>
+        In the matched one-GPU Maze-Hard benchmark, it uses <strong class="result-highlight">12.3% of the update time</strong> of parameter-space Direct-10, with comparable coverage at the training endpoints.</p>
       <div class="coverage-comparison" aria-label="Mean Maze-Hard Pass at 10">
         <p><span>FBI</span><strong>91.3<span>%</span></strong></p>
         <p><span>Direct-10</span><strong>91.0<span>%</span></strong></p>
@@ -224,7 +241,7 @@
           <div class="resource-bar"><span class="resource-method">FBI</span><span class="resource-track" aria-hidden="true"><span class="resource-fill resource-fill-fbi"></span></span><span class="resource-value resource-value-fbi"></span></div>
         </div>
       </template>
-      <p class="benchmark-context">Matched TRM comparison on Maze-Hard · K<sub>train</sub> = 10 · one RTX A6000 48 GB GPU · bfloat16 · compilation disabled.</p>
+      <p class="benchmark-context">Matched TRM comparison on Maze-Hard · K<sub>train</sub> = 10 · batch size 1 · one RTX A6000 48 GB GPU · bfloat16 · compilation disabled.</p>
       <details class="technical-details">
       <summary>Exact measurements and benchmark setup</summary>
       <div class="table-scroll" role="region" aria-label="Training resources" tabindex="0">
@@ -239,10 +256,17 @@
           </tbody>
         </table>
       </div>
-      <p class="source-note">Coverage uses repeated-run endpoint means; resources were measured separately in a 30-update benchmark.
-        The FLOP counter does not include every elementwise operation.
-        See <a href="https://arxiv.org/html/2610.17735v1#A2.SS6" target="_blank" rel="noopener noreferrer">Appendix B.6 and Table 9</a> for the measurement protocol.</p>
+      <p class="source-note">Coverage uses repeated-run endpoint means.
+        Resources were measured separately in a 30-update benchmark, and the FLOP counter covers matrix multiplications and fused attention.
+        See Appendix B.6 and Table 9.</p>
+      <p>At batch size 128 on eight A6000 GPUs, batch-parallel FBI takes 0.256 seconds per update and draw-parallel Direct-10 takes 5.311 seconds.
+        In a separate one-GPU comparison with batched latent-space Direct-10, FBI uses 50.5% of the update time and reaches 91.3% Pass@10 versus 88.8%.
+        See Tables 10 and 13.</p>
       </details>
+
+      <h3 class="result-heading" id="matched-training-budget">Mathematical reasoning at matched training cost</h3>
+      <p>At approximately 26 GPU-hours on eight GB200 GPUs, FBI reaches <strong class="result-highlight">60.20% mean Pass@8</strong>, compared with 58.35% for Pass@K Training and 58.03% for DMPO.
+        See Table 12.</p>
     </section>
 
     <section id="citation" class="page-section container reveal" aria-labelledby="citation-heading" tabindex="-1">
@@ -250,10 +274,11 @@
       <h2 id="citation-heading">Citation</h2>
       <div class="bibtex-wrapper">
         <div class="citation-toolbar"><span>BibTeX</span><button id="copy-citation" class="copy-btn" type="button">Copy BibTeX</button></div>
-        <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@misc{lim2026train,
+        <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@inproceedings{lim2027train,
   title={Train for Many, Update with One: Improving Multi-Sample Reasoning via Fenchel-Bregman Posterior Learning},
   author={Sungjun Lim and Adrian Robert Minut and Nico Carlsen Daheim and Mohammad Emtiyaz Khan and Kyungwoo Song and Thomas M{\"o}llenhoff},
-  year={2026},
+  booktitle={International Conference on Learning Representations},
+  year={2027},
   eprint={2610.17735},
   archivePrefix={arXiv},
   primaryClass={cs.LG},
@@ -265,7 +290,8 @@
   </main>
 
   <footer class="site-footer">
-    <p>Figures and results from <a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer">Lim et al., 2026</a>, shared under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+    <p>Results and coverage plots are from the ICLR 2027 manuscript.
+      The overview figure is from <a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer">Lim et al., 2026</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
     <a href="../../index.html#publication-fbi" class="back-link">← Back to Portfolio</a>
   </footer>
 </body>

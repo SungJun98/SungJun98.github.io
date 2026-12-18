@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Main Stylesheet File -->
-  <link href="css/style.css?v=20260926-news-batches" rel="stylesheet">
+  <link href="css/style.css?v=20261218-portfolio" rel="stylesheet">
 
 
   <!-- JavaScript Libraries -->
@@ -190,11 +190,12 @@
         <div class="col-lg-8 reveal reveal-delay-2">
           <div class="about-text-card">
             <p class="lead">
-              Hello! I am Sungjun Lim, a PhD student at Yonsei University's Statistics and Data Science department.
+              I’m a Ph.D. student in Statistics and Data Science at Yonsei University, advised by <a href="https://mlai.yonsei.ac.kr/" target="_blank" rel="noopener noreferrer">Kyungwoo Song</a>.
+              I study how AI systems learn and reason under uncertainty, with interests in interpretability and AI safety.
             </p>
             <p class="lead">
-              My goal is to build trustworthy AI that makes reliable decisions under uncertainty.
-              I pursue this through probabilistic learning, reliable and efficient inference, and the study of model behavior.
+              I’ve worked on uncertainty-aware prediction, Bayesian methods for reasoning, and faithful explanations under distribution shift.
+              I’m currently studying the interpretability of tabular foundation models to understand what drives their predictions.
             </p>
           </div>
         </div>
@@ -267,11 +268,11 @@
           <div class="philosophy-detail" id="axis-panel-reasoning" role="tabpanel" aria-labelledby="axis-reasoning" tabindex="0" hidden>
             <span class="philosophy-detail-index">Axis 02 <span>/ 03</span></span>
             <h4>Reasoning and Decision-Making</h4>
-            <p>Generate and compare candidate solutions, and decide when further computation is worthwhile.</p>
+            <p>In multi-sample reasoning, I study how to generate and compare candidate solutions and when further computation is worthwhile.</p>
             <a class="axis-paper" href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer">
               <span class="axis-paper-label">Representative paper</span>
               <span class="axis-paper-title">Train for Many, Update with One (FBI) <i class="fa fa-external-link" aria-hidden="true"></i></span>
-              <span class="axis-paper-meta">arXiv 2026 · Under review</span>
+              <span class="axis-paper-meta">ICLR 2027</span>
             </a>
             <a class="axis-paper" href="#publication-trajectory-mbr" data-publication-target="publication-trajectory-mbr">
               <span class="axis-paper-label">Representative paper</span>
@@ -282,7 +283,11 @@
           <div class="philosophy-detail" id="axis-panel-behavior" role="tabpanel" aria-labelledby="axis-behavior" tabindex="0" hidden>
             <span class="philosophy-detail-index">Axis 03 <span>/ 03</span></span>
             <h4>Understanding and Aligning Behavior</h4>
-            <p>Develop explanations faithful to internal model behavior and learn behavior aligned with human preferences.</p>
+            <p>
+              How can we understand what drives model behavior?
+              My current research examines how tabular foundation models arrive at their predictions.
+              I’m also interested in identifying model failures and evaluating whether safeguards improve safety while preserving helpfulness.
+            </p>
             <a class="axis-paper" href="https://arxiv.org/abs/2605.21849" target="_blank" rel="noopener noreferrer">
               <span class="axis-paper-label">Representative paper</span>
               <span class="axis-paper-title">Geometry-Adaptive Explainer (GAE) <i class="fa fa-external-link" aria-hidden="true"></i></span>
@@ -344,6 +349,20 @@
       <div class="news-timeline" id="news-timeline">
         <div class="news-year-group" data-year="2026">
           <h4 class="news-year reveal">2026</h4>
+
+          <article class="news-item reveal" data-category="publications" data-year="2026">
+            <time class="news-date" datetime="2026-12-18">Dec 2026</time>
+            <div class="news-marker"></div>
+            <div class="news-body">
+              <span class="news-badge news-badge-publications">Publications</span>
+              <h5>Train for Many, Update with One accepted to ICLR 2027</h5>
+              <div class="news-links">
+                <a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-text-o" aria-hidden="true"></i> arXiv</a>
+                <a href="projects/fbi/"><i class="fa fa-globe" aria-hidden="true"></i> Project page</a>
+                <a href="#publications" class="js-scroll"><i class="fa fa-book" aria-hidden="true"></i> Publications</a>
+              </div>
+            </div>
+          </article>
 
           <article class="news-item reveal" data-category="publications" data-year="2026">
             <time class="news-date" datetime="2026-09">Sep 2026</time>
@@ -913,6 +932,31 @@
                 </ul>
               </li>
 
+              <li id="publication-fbi" class="peer-reviewed-item publication-featured reveal" tabindex="-1" data-year="2027" data-category="conference" data-selected-date="2026-10-13">
+                <a class="publication-figure" href="img/publications/fbi-overview.png" target="_blank" rel="noopener noreferrer" aria-label="View the FBI method figure in full size">
+                  <img src="img/publications/fbi-overview.png" width="2034" height="1017" loading="lazy" decoding="async" alt="FBI trains a posterior for K-candidate coverage, uses Fenchel reformulation for a one-draw IVON update, and reuses observed failures to track problem-specific weights.">
+                  <span class="publication-figure-hint" aria-hidden="true"><i class="fa fa-expand"></i> View figure</span>
+                </a>
+                <div class="publication-content">
+                  <div class="publication-venue">ICLR 2027</div>
+                  <h5><a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer">Train for Many, Update with One: Improving Multi-Sample Reasoning via Fenchel-Bregman Posterior Learning</a></h5>
+                  <p class="publication-summary">We learn a posterior over solver parameters for multi-sample candidate coverage using one posterior draw per update.</p>
+                  <p class="publication-authors"><b>Sungjun Lim</b>, Adrian Robert Minut, Nico Carlsen Daheim, Mohammad Emtiyaz Khan, Kyungwoo Song, Thomas Möllenhoff</p>
+                  <div class="pub-tags" role="group" aria-label="Research categories">
+                    <span class="pub-tag pub-tag-uncertainty">Uncertainty</span>
+                  </div>
+                  <div class="pub-topics" role="group" aria-label="Additional research topics">
+                    <span class="pub-topic">Reasoning</span>
+                    <span class="pub-topic">Efficiency</span>
+                  </div>
+                  <div class="publication-links">
+                    <a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-text-o" aria-hidden="true"></i> Paper</a>
+                    <a href="https://github.com/team-approx-bayes/Fenchel-Bregman" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
+                    <a href="projects/fbi/"><i class="fa fa-globe" aria-hidden="true"></i> Project page</a>
+                  </div>
+                </div>
+              </li>
+
             </ol>
             <p class="peer-filter-empty">No peer-reviewed publications match the selected filters.</p>
           </div>
@@ -957,31 +1001,6 @@
                   <li>Hoyoon Byun, Kangjun Noh, Somin Kim, Heedong Kim, Jaeyoon Shim, <b>Sungjun Lim</b>, Youngjun Choi, Kyungwoo Song</li>
                   <!-- <li>International Conference on Learning Representations (ICLR) 2027</li> -->
                 </ul>
-              </li>
-
-              <li id="publication-fbi" class="publication-featured reveal" tabindex="-1" data-selected-date="2026-10-13">
-                <a class="publication-figure" href="img/publications/fbi-overview.png" target="_blank" rel="noopener noreferrer" aria-label="View the FBI method figure in full size">
-                  <img src="img/publications/fbi-overview.png" width="2034" height="1017" loading="lazy" decoding="async" alt="FBI trains a posterior for K-candidate coverage, uses Fenchel reformulation for a one-draw IVON update, and reuses observed failures to track problem-specific weights.">
-                  <span class="publication-figure-hint" aria-hidden="true"><i class="fa fa-expand"></i> View figure</span>
-                </a>
-                <div class="publication-content">
-                  <div class="publication-venue">arXiv 2026 · Under review</div>
-                  <h5><a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer">Train for Many, Update with One: Improving Multi-Sample Reasoning via Fenchel-Bregman Posterior Learning</a></h5>
-                  <p class="publication-summary">We learn a posterior over solver parameters for multi-sample candidate coverage using one posterior draw per update.</p>
-                  <p class="publication-authors"><b>Sungjun Lim</b>, Adrian Robert Minut, Nico Carlsen Daheim, Mohammad Emtiyaz Khan, Kyungwoo Song, Thomas Möllenhoff</p>
-                  <div class="pub-tags" role="group" aria-label="Research categories">
-                    <span class="pub-tag pub-tag-uncertainty">Uncertainty</span>
-                  </div>
-                  <div class="pub-topics" role="group" aria-label="Additional research topics">
-                    <span class="pub-topic">Reasoning</span>
-                    <span class="pub-topic">Efficiency</span>
-                  </div>
-                  <div class="publication-links">
-                    <a href="https://arxiv.org/abs/2610.17735" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-text-o" aria-hidden="true"></i> Paper</a>
-                    <a href="https://github.com/team-approx-bayes/Fenchel-Bregman" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i> Code</a>
-                    <a href="projects/fbi/"><i class="fa fa-globe" aria-hidden="true"></i> Project page</a>
-                  </div>
-                </div>
               </li>
 
               <li class="reveal">

@@ -36,6 +36,7 @@ test('The portfolio opens the FBI project and links back to the paper', async ()
   await projectLink.click();
   assert.equal(page.url(), projectURL);
   assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Train for Many, Update with One');
+  assert.equal(await page.locator('.venue-badge').innerText(), 'ICLR 2027');
   for (const [name, href] of [
     ['Paper', 'https://arxiv.org/abs/2610.17735'],
     ['Code', 'https://github.com/team-approx-bayes/Fenchel-Bregman']
@@ -46,23 +47,37 @@ test('The portfolio opens the FBI project and links back to the paper', async ()
   }
   await page.getByRole('link', { name: 'Citation', exact: true }).click();
   assert.equal(new URL(page.url()).hash, '#citation');
+  const citation = await page.locator('#bibtex').textContent();
+  assert.match(citation, /booktitle=\{International Conference on Learning Representations\}/);
+  assert.match(citation, /year=\{2027\}/);
+  assert(citation.includes('url={https://arxiv.org/abs/2610.17735}'));
+  assert.equal(await page.locator('a[href*="openreview.net"]').count(), 0);
   await page.getByRole('link', { name: /Back to Portfolio/ }).first().click();
-  await page.waitForFunction(() => document.activeElement.id === 'publication-fbi');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'publication-fbi');
   assert.equal(await page.locator('#publication-fbi').isVisible(), true);
 });
 
 test('All original paper figures load and open at full size', async () => {
   await page.goto(projectURL, { waitUntil: 'networkidle' });
   const figures = page.locator('.paper-figure');
-  assert.equal(await figures.count(), 3);
+  assert.equal(await figures.count(), 4);
   for (const figure of await figures.all()) {
     await figure.scrollIntoViewIfNeeded();
     const image = figure.locator('img');
     await image.evaluate(image => image.decode());
     assert.equal(await image.evaluate(image => image.naturalWidth > 0 && image.naturalHeight > 0), true);
     assert(await image.getAttribute('alt'), 'Each plot has a text alternative');
-    assert.equal(await figure.locator('a').getAttribute('href'), await image.getAttribute('src'));
+    assert.equal(await figure.locator(':scope > a').getAttribute('href'), await image.getAttribute('src'));
   }
+});
+
+test('Results report the ICLR math averages and the fixed-seed recovery comparison', async () => {
+  await page.goto(projectURL, { waitUntil: 'networkidle' });
+  assert.deepEqual(await page.locator('#math-results tbody td:last-child').allTextContents(), [
+    '54.45', '56.81', '59.06', '58.48', '58.85', '56.89', '60.20'
+  ]);
+  assert.match(await page.locator('#failure-recovery + p').innerText(), /one fixed Maze-Hard seed.*40 of the 123 problems \(32\.5%\)/s);
+  assert.match(await page.locator('#matched-training-budget + p').innerText(), /26 GPU-hours.*60\.20%.*58\.35%.*58\.03%/s);
 });
 
 test('The project fits mobile and desktop and preserves the chosen theme on return', async () => {
